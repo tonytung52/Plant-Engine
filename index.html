@@ -1,0 +1,1050 @@
+# Plant-Engine
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>綠色植物煉金術 — 印尼貴金屬提煉</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Orbitron:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #030a14;
+    --bg-mid: #050f1e;
+    --bg-card: #071528;
+    --gold: #f0b429;
+    --gold-light: #ffd166;
+    --gold-dim: #a07820;
+    --cyan: #00e5ff;
+    --cyan-dim: #007a8a;
+    --green: #39ff14;
+    --green-dim: #1a7a08;
+    --silver: #c0d0e0;
+    --white: #e8f0f8;
+    --text-body: #a8c0d8;
+    --border: rgba(240,180,41,0.18);
+    --glow-gold: 0 0 24px rgba(240,180,41,0.45), 0 0 60px rgba(240,180,41,0.15);
+    --glow-cyan: 0 0 20px rgba(0,229,255,0.4), 0 0 50px rgba(0,229,255,0.12);
+    --glow-green: 0 0 20px rgba(57,255,20,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--white);
+    font-family: 'Noto Sans TC', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* ── PARTICLE CANVAS ── */
+  #particle-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 80px 20px 60px;
+    background: linear-gradient(180deg, rgba(0,20,40,0.95) 0%, transparent 100%);
+  }
+
+  .header-badge {
+    display: inline-block;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    border: 1px solid var(--cyan-dim);
+    padding: 6px 20px;
+    border-radius: 40px;
+    margin-bottom: 28px;
+    text-shadow: var(--glow-cyan);
+    animation: pulse-cyan 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-cyan {
+    0%,100% { box-shadow: 0 0 12px rgba(0,229,255,0.3); }
+    50% { box-shadow: 0 0 28px rgba(0,229,255,0.7); }
+  }
+
+  .main-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(2.4rem, 6vw, 4.8rem);
+    font-weight: 900;
+    line-height: 1.15;
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 40%, var(--silver) 70%, var(--gold-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(240,180,41,0.5));
+    margin-bottom: 20px;
+    animation: shimmer 4s linear infinite;
+    background-size: 200% auto;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.35rem);
+    color: var(--text-body);
+    letter-spacing: 0.08em;
+    font-weight: 300;
+    max-width: 700px;
+    margin: 0 auto 40px;
+    line-height: 1.8;
+  }
+
+  .subtitle em {
+    color: var(--gold);
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .divider-line {
+    width: 180px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--cyan), var(--gold), transparent);
+    margin: 0 auto;
+    animation: glow-line 3s ease-in-out infinite;
+  }
+
+  @keyframes glow-line {
+    0%,100% { opacity: 0.6; }
+    50% { opacity: 1; filter: drop-shadow(0 0 10px var(--gold)); }
+  }
+
+  /* ── INTRO CARDS ── */
+  .intro-section {
+    position: relative;
+    z-index: 10;
+    max-width: 1100px;
+    margin: 50px auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .intro-card {
+    background: linear-gradient(135deg, rgba(7,21,40,0.95) 0%, rgba(5,20,40,0.8) 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px 24px;
+    text-align: center;
+    transition: all 0.4s ease;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .intro-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(240,180,41,0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .intro-card:hover::before { opacity: 1; }
+
+  .intro-card:hover {
+    border-color: var(--gold-dim);
+    transform: translateY(-6px);
+    box-shadow: var(--glow-gold);
+  }
+
+  .card-icon {
+    font-size: 2.8rem;
+    margin-bottom: 14px;
+    display: block;
+    filter: drop-shadow(0 0 12px rgba(240,180,41,0.6));
+  }
+
+  .card-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .card-text {
+    font-size: 0.92rem;
+    color: var(--text-body);
+    line-height: 1.75;
+  }
+
+  /* ── SECTION TITLE ── */
+  .section-wrapper {
+    position: relative;
+    z-index: 10;
+    max-width: 1000px;
+    margin: 60px auto 20px;
+    padding: 0 24px;
+  }
+
+  .section-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 900;
+    color: var(--gold-light);
+    text-shadow: var(--glow-gold);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .section-title .icon { font-size: 1.8rem; }
+
+  .section-desc {
+    color: var(--text-body);
+    font-size: 0.97rem;
+    line-height: 1.8;
+    margin-bottom: 30px;
+    padding-left: 8px;
+    border-left: 3px solid var(--gold-dim);
+  }
+
+  /* ── ACCORDION ── */
+  .accordion-container {
+    position: relative;
+    z-index: 10;
+    max-width: 1000px;
+    margin: 0 auto 60px;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .accordion-item {
+    background: linear-gradient(135deg, rgba(7,21,40,0.97) 0%, rgba(3,10,20,0.95) 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .accordion-item.open {
+    border-color: var(--gold-dim);
+    box-shadow: 0 0 30px rgba(240,180,41,0.15), 0 4px 30px rgba(0,0,0,0.5);
+  }
+
+  .accordion-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px 26px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.3s;
+    position: relative;
+  }
+
+  .accordion-header:hover {
+    background: rgba(240,180,41,0.05);
+  }
+
+  .acc-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    color: var(--cyan);
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.25);
+    border-radius: 6px;
+    padding: 4px 10px;
+    min-width: 44px;
+    text-align: center;
+    flex-shrink: 0;
+    text-shadow: var(--glow-cyan);
+  }
+
+  .acc-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 8px rgba(240,180,41,0.5));
+  }
+
+  .acc-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    font-weight: 700;
+    color: var(--white);
+    flex: 1;
+    letter-spacing: 0.03em;
+  }
+
+  .accordion-item.open .acc-title { color: var(--gold-light); }
+
+  .acc-arrow {
+    font-size: 1.2rem;
+    color: var(--gold-dim);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    flex-shrink: 0;
+  }
+
+  .accordion-item.open .acc-arrow { transform: rotate(180deg); color: var(--gold); }
+
+  .accordion-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.55s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .accordion-body.open { max-height: 1000px; }
+
+  .accordion-content {
+    padding: 0 26px 28px 26px;
+    border-top: 1px solid rgba(240,180,41,0.1);
+    margin-top: 0;
+    padding-top: 22px;
+  }
+
+  .accordion-content p {
+    color: var(--text-body);
+    font-size: 0.97rem;
+    line-height: 1.9;
+    margin-bottom: 14px;
+  }
+
+  .accordion-content p:last-child { margin-bottom: 0; }
+
+  .accordion-content .highlight {
+    color: var(--gold-light);
+    font-weight: 700;
+  }
+
+  .accordion-content .cyan { color: var(--cyan); font-weight: 600; }
+  .accordion-content .green { color: var(--green); font-weight: 600; }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0;
+  }
+
+  .tag {
+    font-size: 0.8rem;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-family: 'Orbitron', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .tag-gold { background: rgba(240,180,41,0.12); border: 1px solid var(--gold-dim); color: var(--gold-light); }
+  .tag-cyan { background: rgba(0,229,255,0.1); border: 1px solid var(--cyan-dim); color: var(--cyan); }
+  .tag-green { background: rgba(57,255,20,0.08); border: 1px solid var(--green-dim); color: var(--green); }
+
+  .step-list {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-list li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--gold-dim);
+    color: var(--text-body);
+    font-size: 0.93rem;
+    line-height: 1.75;
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  .step-list li:hover {
+    background: rgba(240,180,41,0.05);
+    border-left-color: var(--gold);
+  }
+
+  .step-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    color: var(--gold);
+    min-width: 26px;
+    padding-top: 2px;
+  }
+
+  /* ── COMPARE TABLE ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    margin: 14px 0;
+  }
+
+  .compare-table th {
+    background: rgba(240,180,41,0.12);
+    color: var(--gold-light);
+    padding: 12px 14px;
+    text-align: left;
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 700;
+    border-bottom: 2px solid var(--gold-dim);
+  }
+
+  .compare-table td {
+    padding: 10px 14px;
+    color: var(--text-body);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    vertical-align: top;
+    line-height: 1.7;
+  }
+
+  .compare-table tr:hover td { background: rgba(240,180,41,0.04); }
+
+  .compare-table .bad { color: #ff6b6b; }
+  .compare-table .good { color: var(--green); }
+  .compare-table .mid { color: var(--gold-light); }
+
+  /* ── INFO IMAGE BLOCK ── */
+  .visual-block {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+
+  .visual-card {
+    background: linear-gradient(135deg, rgba(0,229,255,0.06), rgba(240,180,41,0.04));
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 12px;
+    padding: 18px 16px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .visual-card:hover {
+    border-color: var(--cyan-dim);
+    box-shadow: var(--glow-cyan);
+    transform: scale(1.03);
+  }
+
+  .visual-card .big-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: var(--glow-cyan);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .visual-card .label {
+    font-size: 0.82rem;
+    color: var(--text-body);
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 40px 20px 30px;
+    border-top: 1px solid rgba(240,180,41,0.12);
+    margin-top: 40px;
+  }
+
+  .footer-line {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.25em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    line-height: 2;
+    text-shadow: 0 0 12px rgba(240,180,41,0.3);
+  }
+
+  .footer-line span { color: var(--gold); }
+
+  .footer-credit {
+    margin-top: 18px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    color: rgba(192,208,224,0.45);
+  }
+
+  .footer-credit strong {
+    color: var(--cyan);
+    font-size: 0.88rem;
+    letter-spacing: 0.2em;
+    text-shadow: var(--glow-cyan);
+  }
+
+  /* ── SCROLL TOP BTN ── */
+  #scroll-top {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 999;
+    background: rgba(240,180,41,0.15);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-size: 1.3rem;
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: all 0.3s;
+    backdrop-filter: blur(8px);
+  }
+
+  #scroll-top.visible { opacity: 1; }
+  #scroll-top:hover { background: rgba(240,180,41,0.3); box-shadow: var(--glow-gold); transform: translateY(-3px); }
+
+  /* ── PROGRESS BAR ── */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--cyan), var(--green));
+    z-index: 9999;
+    width: 0%;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 10px var(--gold);
+  }
+
+  /* ── GLOW ORBS ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.18;
+  }
+
+  .orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, #f0b429, transparent);
+    top: -150px; left: -150px;
+    animation: drift1 18s ease-in-out infinite;
+  }
+
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #00e5ff, transparent);
+    bottom: 0; right: -100px;
+    animation: drift2 22s ease-in-out infinite;
+  }
+
+  .orb-3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, #39ff14, transparent);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: drift3 26s ease-in-out infinite;
+  }
+
+  @keyframes drift1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(80px,60px); } }
+  @keyframes drift2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-60px,-80px); } }
+  @keyframes drift3 { 0%,100% { transform: translate(-50%,-50%); } 50% { transform: translate(-42%,-58%); } }
+
+  /* ── FADE-IN ON SCROLL ── */
+  .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 600px) {
+    .accordion-header { padding: 18px 16px; gap: 10px; }
+    .accordion-content { padding: 18px 16px; }
+    .compare-table { font-size: 0.82rem; }
+    .compare-table th, .compare-table td { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar"></div>
+
+<!-- PARTICLES -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- GLOW ORBS -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-badge">GREEN ALCHEMY · PHYTOMINING · 植物採礦</div>
+  <h1 class="main-title">綠色植物煉金術</h1>
+  <p class="subtitle">
+    利用<em>超累積植物</em>從土壤中提取<em>金、銀、鎳</em>等貴金屬，<br>
+    是21世紀最具革命性的<em>永續採礦技術</em>
+  </p>
+  <div class="divider-line"></div>
+</header>
+
+<!-- INTRO CARDS -->
+<div class="intro-section">
+  <div class="intro-card fade-in">
+    <span class="card-icon">🌿</span>
+    <div class="card-title">植物即礦場</div>
+    <p class="card-text">超累積植物能將土壤中的金屬濃縮至體內，濃度比土壤高出數百至數千倍，成為活生生的採礦機器。</p>
+  </div>
+  <div class="intro-card fade-in">
+    <span class="card-icon">🌍</span>
+    <div class="card-title">零爆破採礦</div>
+    <p class="card-text">無需炸藥、無需大型機械，只需種植、收割、燃燒三步，即可從廢礦地提取有價金屬。</p>
+  </div>
+  <div class="intro-card fade-in">
+    <span class="card-icon">♻️</span>
+    <div class="card-title">土壤雙重修復</div>
+    <p class="card-text">採礦的同時淨化被污染的土地，將廢棄礦區轉化為可持續的「金屬農場」，實現循環經濟。</p>
+  </div>
+</div>
+
+<!-- SECTION: 核心原理 -->
+<div class="section-wrapper fade-in">
+  <h2 class="section-title"><span class="icon">🔬</span>核心科學原理</h2>
+  <p class="section-desc">植生採礦（Phytomining）由 Rufus Chaney 於1983年首次提出，建立在超累積植物特殊的金屬代謝機制上。全球目前已知超過700種能超累積特定金屬的植物物種。</p>
+</div>
+
+<!-- ACCORDION -->
+<div class="accordion-container">
+
+  <!-- 01 -->
+  <div class="accordion-item fade-in">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="acc-num">01</span>
+      <span class="acc-icon">🌱</span>
+      <span class="acc-title">什麼是超累積植物（Hyperaccumulator）？</span>
+      <span class="acc-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-content">
+        <p>超累積植物是大自然演化出的「天然吸塵器」。它們進化出特殊的蛋白質轉運體（如ZIP家族），能主動將土壤中的金屬離子泵入根部，再轉移並濃縮至莖、葉等地上部位，以此抵禦昆蟲和病菌（金屬對許多害蟲有毒）。</p>
+        <div class="tag-row">
+          <span class="tag tag-gold">鎳超累積</span>
+          <span class="tag tag-gold">鋅超累積</span>
+          <span class="tag tag-cyan">稀土元素</span>
+          <span class="tag tag-green">金/銀採礦</span>
+        </div>
+        <p>代表物種：<span class="highlight">Pycnandra acuminata</span>（主要分布於婆羅洲與新喀里多尼亞），其樹脂乾燥後含高達 <span class="cyan">25% 的鎳</span>；芥菜屬植物（Alyssum murale）每公斤生物量可累積超過 <span class="cyan">31克鎳</span>。</p>
+        <div class="visual-block">
+          <div class="visual-card">
+            <span class="big-num">700+</span>
+            <span class="label">已知超累積<br>植物物種數</span>
+          </div>
+          <div class="visual-card">
+            <span class="big-num">1000×</span>
+            <span class="label">金屬濃縮倍率<br>（相較一般植物）</span>
+          </div>
+          <div class="visual-card">
+            <span class="big-num">25%</span>
+            <span class="label">最高含鎳量<br>（乾重比例）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 -->
+  <div class="accordion-item fade-in">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="acc-num">02</span>
+      <span class="acc-icon">🗺️</span>
+      <span class="acc-title">土壤選擇：蛇紋岩土壤 vs 一般農業土壤</span>
+      <span class="acc-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-content">
+        <p>植生採礦的土壤並非普通農地，而是具有特殊地質背景的<span class="highlight">超基性土壤（Ultramafic Soil）</span>，也稱為蛇紋岩土壤，是最重要的金屬來源。</p>
+        <table class="compare-table">
+          <tr>
+            <th>特性</th>
+            <th>一般農業土壤</th>
+            <th>蛇紋岩土壤</th>
+          </tr>
+          <tr>
+            <td>重金屬含量</td>
+            <td class="bad">極低（&lt;450 mg/kg）</td>
+            <td class="good">極高（0.1%–3%鎳）</td>
+          </tr>
+          <tr>
+            <td>鈣磷鉀含量</td>
+            <td class="good">豐富</td>
+            <td class="bad">嚴重匱乏</td>
+          </tr>
+          <tr>
+            <td>保水性</td>
+            <td class="good">良好</td>
+            <td class="bad">差，易侵蝕</td>
+          </tr>
+          <tr>
+            <td>有機質</td>
+            <td class="good">豐富</td>
+            <td class="bad">極少</td>
+          </tr>
+          <tr>
+            <td>一般作物適合性</td>
+            <td class="good">高</td>
+            <td class="bad">幾乎不行</td>
+          </tr>
+          <tr>
+            <td>超累積植物適合性</td>
+            <td class="bad">低</td>
+            <td class="good">極高</td>
+          </tr>
+          <tr>
+            <td>土壤pH</td>
+            <td class="mid">中性至弱酸性</td>
+            <td class="mid">偏鹼性（pH偏高）</td>
+          </tr>
+        </table>
+        <p>三種適合植生採礦的場址：<span class="highlight">天然超基性礦床</span>、<span class="highlight">傳統採礦廢棄礦渣地</span>、以及<span class="highlight">工業污染土壤</span>。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 -->
+  <div class="accordion-item fade-in">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="acc-num">03</span>
+      <span class="acc-icon">⚗️</span>
+      <span class="acc-title">完整六步驟提煉流程</span>
+      <span class="acc-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-content">
+        <p>從土壤準備到純金屬產出，植生採礦共經歷以下關鍵步驟：</p>
+        <ul class="step-list">
+          <li><span class="step-num">STEP 1</span>場址勘探與土壤分析——確認目標金屬濃度、土壤pH、金屬形態（生物可利用性）及面積可行性。</li>
+          <li><span class="step-num">STEP 2</span>金屬活化處理——針對難溶金屬（如黃金），施加硫代硫酸銨、有機酸或氰化物溶液，使其溶入土壤孔隙水，讓植物根部能夠吸收。</li>
+          <li><span class="step-num">STEP 3</span>種植超累積植物——選用芥菜、向日葵、煙草、Alyssum murale 等快速生長品種，密集種植於金屬富集區域。</li>
+          <li><span class="step-num">STEP 4</span>施加土壤改良劑——補充NPK肥料或堆肥污泥，彌補蛇紋岩土壤養分不足的缺陷，促進植物生長量（biomass）最大化。</li>
+          <li><span class="step-num">STEP 5</span>收割植體——植物成熟後整株收割，此時莖葉中已富集大量目標金屬。</li>
+          <li><span class="step-num">STEP 6</span>灰化與精煉——將植體燃燒成灰燼（生物礦石 bio-ore），再以酸溶、溶劑萃取或電解精煉，得到高純度金屬。</li>
+        </ul>
+        <p>研究顯示，每公頃超累積植物燃燒後可回收最高 <span class="cyan">100公斤鎳</span>，生物礦石中的鎳濃度可達 <span class="cyan">15%以上</span>。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 -->
+  <div class="accordion-item fade-in">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="acc-num">04</span>
+      <span class="acc-icon">🌾</span>
+      <span class="acc-title">可提煉的金屬與代表植物</span>
+      <span class="acc-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-content">
+        <p>目前具有植生採礦經濟效益的金屬，涵蓋多種貴金屬與稀土元素：</p>
+        <table class="compare-table">
+          <tr>
+            <th>目標金屬</th>
+            <th>代表植物</th>
+            <th>商業化程度</th>
+          </tr>
+          <tr>
+            <td><span class="highlight">鎳（Ni）</span></td>
+            <td>Alyssum murale、Odontarrhena、<br>Phyllanthus rufuschaneyi</td>
+            <td class="good">✔ 已商業化（阿爾巴尼亞、馬來西亞）</td>
+          </tr>
+          <tr>
+            <td><span class="highlight">金（Au）</span></td>
+            <td>芥菜、向日葵、煙草<br>（需化學活化處理）</td>
+            <td class="mid">⚠ 試驗階段</td>
+          </tr>
+          <tr>
+            <td><span class="highlight">鈷（Co）</span></td>
+            <td>Haumaniastrum robertii</td>
+            <td class="mid">⚠ 研究中</td>
+          </tr>
+          <tr>
+            <td><span class="highlight">鉈（Tl）</span></td>
+            <td>Iberis intermedia</td>
+            <td class="mid">⚠ 研究中</td>
+          </tr>
+          <tr>
+            <td><span class="highlight">稀土元素</span></td>
+            <td>蕨類（烏毛蕨）、海藻</td>
+            <td class="bad">🔬 基礎研究</td>
+          </tr>
+        </table>
+        <p>特別新發現：部分蕨類植物不只吸收稀土元素，還能在<span class="green">葉片內部將其結晶為真正的礦物</span>，植物本身即成為一座微型礦物工廠。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 05 -->
+  <div class="accordion-item fade-in">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="acc-num">05</span>
+      <span class="acc-icon">🌊</span>
+      <span class="acc-title">海藻版植物採礦：水中的綠色煉金</span>
+      <span class="acc-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-content">
+        <p>植生採礦不限於陸地植物，海藻也被科學家納入研究範疇，形成「水上綠色煉金術」的全新方向。</p>
+        <p>美國 Blue Evolution 公司的研究策略以<span class="highlight">鈧（Scandium）</span>為切入點。全球鈧的年貿易量僅10至15噸，少量的提煉即可改變全球供應格局。海藻由於生長快、成本低，在稀有元素的富集方面展現出特殊潛力。</p>
+        <div class="tag-row">
+          <span class="tag tag-cyan">海水萃取</span>
+          <span class="tag tag-cyan">鈧 · Sc</span>
+          <span class="tag tag-cyan">稀土富集</span>
+          <span class="tag tag-gold">低碳技術</span>
+        </div>
+        <p>限制：植物（含海藻）根部能觸及的深度有限，最多約6英尺（1.8公尺），遠不及傳統礦場超過1000英尺的開採深度，因此目前定位為傳統採礦的<span class="highlight">綠色補充方案</span>，而非取代。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 06 -->
+  <div class="accordion-item fade-in">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="acc-num">06</span>
+      <span class="acc-icon">🇮🇩</span>
+      <span class="acc-title">印尼的植生採礦機遇</span>
+      <span class="acc-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-content">
+        <p>印尼擁有全球最大的鎳礦儲量（佔全球42%），蘇拉威西島、哈馬黑拉島等地廣泛分布超基性土壤，正是植生採礦的天然溫床。</p>
+        <div class="visual-block">
+          <div class="visual-card">
+            <span class="big-num">42%</span>
+            <span class="label">印尼鎳礦佔<br>全球儲量比例</span>
+          </div>
+          <div class="visual-card">
+            <span class="big-num">80t</span>
+            <span class="label">傳統鎳生鐵每噸<br>碳排放量（CO₂）</span>
+          </div>
+          <div class="visual-card">
+            <span class="big-num">0.1t</span>
+            <span class="label">植生採礦<br>估計碳排放量</span>
+          </div>
+        </div>
+        <p>傳統印尼鎳冶煉（RKEF鎳生鐵路線）每噸鎳的碳排放高達 <span class="cyan">80至100噸CO₂</span>，在歐盟碳交易體系下嚴重增加成本。植生採礦的極低碳足跡使其在歐盟市場具備競爭優勢，<span class="green">可獲得碳積分補貼</span>，吸引愈來愈多投資人關注。</p>
+        <p>印尼研究機構已確認蘇拉威西與哈馬黑拉的超基性鎳紅土礦帶存在本地鎳超累積植物，為未來本土化植生採礦奠定物種基礎。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 07 -->
+  <div class="accordion-item fade-in">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="acc-num">07</span>
+      <span class="acc-icon">🚀</span>
+      <span class="acc-title">未來展望：基因工程與合成生物學</span>
+      <span class="acc-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-content">
+        <p>2025年5月，《New Phytologist》最新研究綜述指出，植生採礦在鎳的應用上已進入商業規模，但要進一步提升效率，需要借助以下前沿技術：</p>
+        <ul class="step-list">
+          <li><span class="step-num">BIO</span><strong style="color:var(--gold-light)">定向育種：</strong>針對超累積能力與高生物量雙目標進行品種改良，培育「超級採礦作物」。</li>
+          <li><span class="step-num">SYN</span><strong style="color:var(--gold-light)">合成生物學：</strong>將超累積基因移植入生長更快的植物，或設計全新的金屬結合蛋白，大幅提升採礦效率。</li>
+          <li><span class="step-num">MIC</span><strong style="color:var(--gold-light)">微生物輔助：</strong>利用根圈細菌分泌有機酸，提升土壤金屬的生物可利用性，配合植物共同作用。</li>
+          <li><span class="step-num">AI</span><strong style="color:var(--gold-light)">AI精準農業：</strong>遙測衛星監測植物健康、金屬吸收狀態，精準調配施肥和活化劑的用量與時機。</li>
+        </ul>
+        <p>美國能源部（DOE/ARPA-E）於2024年正式啟動植生採礦專項資助計畫，進一步加速全球投資人與產業的關注力度，標誌著這項「綠色煉金術」從科學實驗正式邁向<span class="highlight">全球戰略資源產業</span>的新紀元。</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-line">
+    <span>Green Alchemy</span> · Phytomining · 植物煉金術<br>
+    <span>Indonesia</span> · Precious Metals · 印尼貴金屬提煉研究
+  </div>
+  <div class="footer-credit">
+    integrated by &nbsp;<strong>t-s-y</strong>
+  </div>
+</footer>
+
+<!-- SCROLL TOP BUTTON -->
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到頂端">▲</button>
+
+<script>
+// ── PARTICLES ──
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); initParticles(); });
+
+const COLORS = ['rgba(240,180,41,', 'rgba(0,229,255,', 'rgba(57,255,20,', 'rgba(192,208,224,'];
+
+function initParticles() {
+  particles = [];
+  const count = Math.min(Math.floor(W * H / 8000), 130);
+  for (let i = 0; i < count; i++) {
+    const c = COLORS[Math.floor(Math.random() * COLORS.length)];
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 2.2 + 0.4,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      color: c,
+      alpha: Math.random() * 0.6 + 0.15,
+      pulse: Math.random() * Math.PI * 2,
+      pulseSpeed: Math.random() * 0.02 + 0.008
+    });
+  }
+}
+initParticles();
+
+let mouseX = -9999, mouseY = -9999;
+window.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Draw connections
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(240,180,41,${0.06 * (1 - dist/120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Draw particles
+  for (let p of particles) {
+    p.pulse += p.pulseSpeed;
+    const alphaPulse = p.alpha + Math.sin(p.pulse) * 0.15;
+
+    // Mouse repulsion
+    const dx = p.x - mouseX;
+    const dy = p.y - mouseY;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 100) {
+      p.vx += (dx / dist) * 0.4;
+      p.vy += (dy / dist) * 0.4;
+    }
+
+    // Speed limit
+    const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+    if (speed > 1.2) { p.vx *= 0.92; p.vy *= 0.92; }
+
+    p.x += p.vx;
+    p.y += p.vy;
+
+    // Wrap
+    if (p.x < -10) p.x = W + 10;
+    if (p.x > W + 10) p.x = -10;
+    if (p.y < -10) p.y = H + 10;
+    if (p.y > H + 10) p.y = -10;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color + alphaPulse + ')';
+    ctx.fill();
+
+    // Glow
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2);
+    ctx.fillStyle = p.color + (alphaPulse * 0.12) + ')';
+    ctx.fill();
+  }
+
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ── ACCORDION ──
+function toggleAccordion(header) {
+  const item = header.parentElement;
+  const body = item.querySelector('.accordion-body');
+  const isOpen = item.classList.contains('open');
+
+  // Close all
+  document.querySelectorAll('.accordion-item').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.accordion-body').classList.remove('open');
+  });
+
+  // Open clicked if was closed
+  if (!isOpen) {
+    item.classList.add('open');
+    body.classList.add('open');
+    setTimeout(() => {
+      item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 100);
+  }
+}
+
+// Open first by default
+window.addEventListener('DOMContentLoaded', () => {
+  const first = document.querySelector('.accordion-item');
+  if (first) {
+    first.classList.add('open');
+    first.querySelector('.accordion-body').classList.add('open');
+  }
+});
+
+// ── SCROLL PROGRESS + SCROLL TOP ──
+const progressBar = document.getElementById('progress-bar');
+const scrollTopBtn = document.getElementById('scroll-top');
+
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const maxScroll = document.body.scrollHeight - window.innerHeight;
+  progressBar.style.width = (scrolled / maxScroll * 100) + '%';
+  scrollTopBtn.classList.toggle('visible', scrolled > 400);
+});
+
+// ── FADE IN ON SCROLL ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => {
+        entry.target.classList.add('visible');
+      }, 80 * (Array.from(entry.target.parentElement.children).indexOf(entry.target)));
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
